@@ -22,6 +22,11 @@ Button backButton;
 PImage workshopBackground; // background image
 PImage conveyorBelt;
 
+// background image movement
+float backgroundX1 = 0;
+float backgroundX2;
+float backgroundSpeed = 1;
+
 // elf
 Elf elf;
 
@@ -36,7 +41,7 @@ SoundFile bellSound; // play every 100 points
 
 // sets up the window and main menu buttoons
 void setup(){
-  size(612, 358);
+  size(740, 358);
   
   // main menu buttons
   easyButton = new Button("Easy", width / 2 - 115, 118, 110, 36);
@@ -47,8 +52,10 @@ void setup(){
   backButton = new Button("Back", width / 2 - 90, 295, 180, 40);
   
   //load the background image
-  workshopBackground = loadImage("SantasWorkshopBackground.jpeg");
+  workshopBackground = loadImage("SantasWorkshopNew.jpg");
   conveyorBelt = loadImage("ConveyorBeltNew.png");
+  
+  backgroundX2 = width;
 
   // load the sounds and start the background music
   jingleMusic = new SoundFile(this, "jingle.mp3");
@@ -105,6 +112,7 @@ void drawMenu(){
   quitButton.display();
   howToButton.display();
 }
+
 void drawInstructions(){
   // background image
   image(workshopBackground, 0, 0, width, height);
@@ -134,6 +142,27 @@ void drawInstructions(){
   backButton.display();
 }
 
+void scrollBackground() {
+  backgroundX1 -= backgroundSpeed;
+  backgroundX2 -= backgroundSpeed;
+  
+  if (backgroundX1 <= -width) {
+    backgroundX1 = backgroundX2 + width;
+  }
+  if (backgroundX2 <= -width) {
+    backgroundX2 = backgroundX1 + width;
+  }
+  // draw first background normally
+  image(workshopBackground, backgroundX1, 0, width, height);
+  
+  // mirror the next one
+  pushMatrix();
+  translate(backgroundX2 + width, 0);
+  scale(-1, 1);
+  image(workshopBackground, 0, 0, width, height);
+  popMatrix();
+}
+
 void spawnObstacle() {
   int obstacleChoice = int(random(100));
   
@@ -150,7 +179,8 @@ void spawnObstacle() {
 
 void drawPlaying() {
   // Draw the workshop background
-  image(workshopBackground, 0, 0, width, height);
+  //image(workshopBackground, 0, 0, width, height);
+  scrollBackground();
   noStroke();
   fill(80, 80, 80, 110);
   rect(0, 0, width, height);
@@ -196,7 +226,8 @@ void mousePressed(){
     }
     else if(startButton.isClicked(mouseX, mouseY)){
       if (difficulty.equals("easy")) {
-        obstacleSpeed = 2;
+        obstacleSpeed = 2
+        ;
       } else if (difficulty.equals("hard")) {
         obstacleSpeed = 4;
       }
