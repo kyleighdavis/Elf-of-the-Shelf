@@ -25,7 +25,7 @@ PImage conveyorBelt;
 // background image movement
 float backgroundX1 = 0;
 float backgroundX2;
-float backgroundSpeed = 1;
+float backgroundSpeed;
 
 // elf
 Elf elf;
@@ -226,10 +226,11 @@ void mousePressed(){
     }
     else if(startButton.isClicked(mouseX, mouseY)){
       if (difficulty.equals("easy")) {
-        obstacleSpeed = 2
-        ;
+        obstacleSpeed = 2;
+        backgroundSpeed = 1;
       } else if (difficulty.equals("hard")) {
         obstacleSpeed = 4;
+        backgroundSpeed = 2;
       }
       obstacles.clear();
       nextSpawnFrame = frameCount + 60; 
