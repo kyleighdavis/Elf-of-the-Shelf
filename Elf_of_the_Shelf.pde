@@ -209,6 +209,10 @@ void drawPlaying() {
     obs.update(obstacleSpeed);
     obs.display();
     
+    if (obs.checkCollision(elf)) {
+      gameState = game_over;
+    }
+    
     if (obs.isOffScreen()) {
       obstacles.remove(i);
     }

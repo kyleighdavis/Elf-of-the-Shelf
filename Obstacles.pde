@@ -43,8 +43,8 @@ class Obstacles {
   }
 
   // checks for collisions with the elf
-  boolean checkCollision(Elf elf) {
-    return false;
+  boolean checkCollision(Elf elf) {  
+    return (x < elf.x + elf.w && x + w > elf.x && y < elf.y + elf.h && y + h > elf.y);
   }
 
   // checks if the obstacle leaves the screen
