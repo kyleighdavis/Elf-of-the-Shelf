@@ -21,10 +21,14 @@ Button backButton;
 
 PImage workshopBackground; // background image
 PImage conveyorBelt;
+
 // elf
 Elf elf;
-Obstacles present1;
-Obstacles present2;
+
+// Keep track of all obstacles and speed
+ArrayList<Obstacles> obstacles = new ArrayList<Obstacles>();
+float obstacleSpeed;
+int nextSpawnFrame = 0;
 
 // sound files
 SoundFile jingleMusic; // background music
@@ -44,7 +48,7 @@ void setup(){
   
   //load the background image
   workshopBackground = loadImage("SantasWorkshopBackground.jpeg");
-  conveyorBelt = loadImage("ConveyorBelt.png");
+  conveyorBelt = loadImage("ConveyorBeltNew.png");
 
   // load the sounds and start the background music
   jingleMusic = new SoundFile(this, "jingle.mp3");
@@ -52,10 +56,8 @@ void setup(){
   jingleMusic.amp(0.4); // volume
   jingleMusic.loop();
   
-  // temporary static elf and obstacles
+  // create the static elf
   elf = new Elf(50, 200, 120, 120);
-  present1 = new Obstacles("present", 300, 260, 75, 75);
-  present2 = new Obstacles("present", 470, 260, 75, 75);
 }
 
 
@@ -132,6 +134,20 @@ void drawInstructions(){
   backButton.display();
 }
 
+void spawnObstacle() {
+  int obstacleChoice = int(random(100));
+  
+  if (obstacleChoice < 75) {
+    // 75% of spawning in
+    // spawn random present
+    obstacles.add(new Obstacles("present", width, height - 100, 70, 80));
+  } else {
+    // 25% of spawning in
+    // spawn mistletoe
+    obstacles.add(new Obstacles("mistletoe", width, height - 180, 100, 70));
+  }
+}
+
 void drawPlaying() {
   // Draw the workshop background
   image(workshopBackground, 0, 0, width, height);
@@ -145,9 +161,28 @@ void drawPlaying() {
   // Draw the elf
   elf.display();
 
-  // Draw the presents
-  present1.display();
-  present2.display();
+  // Spawn the obstacles
+  if (frameCount >= nextSpawnFrame) {
+    spawnObstacle();
+    
+    // set time between obstacles based on difficulty
+    if (difficulty.equals("easy")) {
+      nextSpawnFrame = frameCount + int(random(180, 260));
+    } else if (difficulty.equals("hard")) {
+      nextSpawnFrame = frameCount + int(random(65, 110));
+    }
+  }
+  
+  for (int i = obstacles.size() - 1; i >= 0; i--) {
+    Obstacles obs = obstacles.get(i);
+    
+    obs.update(obstacleSpeed);
+    obs.display();
+    
+    if (obs.isOffScreen()) {
+      obstacles.remove(i);
+    }
+  }
 }
 
 void mousePressed(){
@@ -160,6 +195,13 @@ void mousePressed(){
       difficulty = "hard";
     }
     else if(startButton.isClicked(mouseX, mouseY)){
+      if (difficulty.equals("easy")) {
+        obstacleSpeed = 2;
+      } else if (difficulty.equals("hard")) {
+        obstacleSpeed = 4;
+      }
+      obstacles.clear();
+      nextSpawnFrame = frameCount + 60; 
       gameState = playing;
     }
     else if(quitButton.isClicked(mouseX, mouseY)){

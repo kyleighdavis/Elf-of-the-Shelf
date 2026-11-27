@@ -1,4 +1,3 @@
-
 class Obstacles {
   float x, y, w, h;
   String type;
@@ -38,20 +37,18 @@ class Obstacles {
     image(obstacleImage, x, y, w, h);
   }
 
-  // the obstacle along the conveyor belt
+  // moves the obstacle along the conveyor belt
   void update(float speed) {
-    
+    x -= speed; 
   }
 
   // checks for collisions with the elf
   boolean checkCollision(Elf elf) {
-    
     return false;
   }
 
   // checks if the obstacle leaves the screen
-  boolean isOffScreen() {
-    
-    return false;
+  boolean isOffScreen() {  
+    return (x + w < 0);
   }
 }
