@@ -12,7 +12,7 @@ class Obstacles {
     this.h = h;
 
     if (type.equals("mistletoe")) {
-      obstacleImage = loadImage("Mistletoe.png");
+      obstacleImage = loadImage("mistletoeSolidString.png");
     }
     else if (type.equals("present")) {
       int colorChoice = int(random(4));
@@ -34,7 +34,14 @@ class Obstacles {
 
   // displays the obstacle
   void display() {
-    image(obstacleImage, x, y, w, h);
+    if (type.equals("mistletoe")) {
+      float mistletoeW = 73;
+      float mistletoeH = mistletoeW * obstacleImage.height / obstacleImage.width;
+
+      image(obstacleImage, x, 0, mistletoeW, mistletoeH);
+    } else {
+      image(obstacleImage, x, y, w, h);
+    }
   }
 
   // moves the obstacle along the conveyor belt
