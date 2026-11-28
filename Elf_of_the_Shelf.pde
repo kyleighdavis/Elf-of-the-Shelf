@@ -19,6 +19,10 @@ Button quitButton;
 Button howToButton;
 Button backButton;
 
+// Game Over buttons
+Button gameOverReturnButton;
+Button gameOverAgainButton;
+
 PImage workshopBackground; // background image
 PImage conveyorBelt;
 
@@ -51,6 +55,10 @@ void setup(){
   howToButton = new Button("How to Play", width/2 - 90, 268, 180, 40);
   backButton = new Button("Back", width / 2 - 90, 295, 180, 40);
   
+  // game over buttons
+  gameOverAgainButton = new Button("Play Again", width / 2 - 90, 200, 180, 40);
+  gameOverReturnButton = new Button("Main Menu", width / 2 - 90, 250, 180, 40);
+  
   //load the background image
   workshopBackground = loadImage("SantasWorkshopNew.jpg");
   conveyorBelt = loadImage("ConveyorBeltNew.png");
@@ -78,6 +86,8 @@ void draw(){
   }
   else if (gameState == instructions){
     drawInstructions();
+  } else if (gameState == game_over) {
+    drawGameOver();
   }
 }
 
@@ -173,7 +183,7 @@ void spawnObstacle() {
   } else {
     // 25% of spawning in
     // spawn mistletoe
-    obstacles.add(new Obstacles("mistletoe", width, height - 180, 100, 70));
+    obstacles.add(new Obstacles("mistletoe", width, height - 155, 100, 70));
   }
 }
 
@@ -210,8 +220,10 @@ void drawPlaying() {
     obs.update(obstacleSpeed);
     obs.display();
     
+    // if elf collides with an obstacle, end the game
     if (obs.checkCollision(elf)) {
       gameState = game_over;
+      break;
     }
     
     if (obs.isOffScreen()) {
@@ -220,6 +232,33 @@ void drawPlaying() {
   }
 
 noStroke();
+}
+
+void drawGameOver() {
+  // background image
+  image(workshopBackground, 0, 0, width, height);
+  
+  // dark see-through layer
+  noStroke();
+  fill(0, 0, 0, 170);
+  rect(0, 0, width, height);
+  
+  // Game Over title
+  fill(255, 80, 80);
+  textAlign(CENTER, CENTER);
+  textSize(45);
+  text("GAME OVER!", width / 2, 90);
+  
+  // message
+  fill(255);
+  textSize(22);
+  text("Oh no! Reuben failed to make it to Santa on time!", width / 2, 155);
+  
+  // TODO: show final score
+  
+  // buttons for play again and main menu
+  gameOverAgainButton.display();
+  gameOverReturnButton.display();
 }
 
 void mousePressed(){
@@ -252,6 +291,15 @@ void mousePressed(){
   }
   else if (gameState == instructions){
     if (backButton.isClicked(mouseX, mouseY)){
+      gameState = menu;
+    }
+  }
+  else if (gameState == game_over) {
+    if (gameOverAgainButton.isClicked(mouseX, mouseY)) {
+      obstacles.clear();
+      nextSpawnFrame = frameCount + 60;
+      gameState = playing;
+    } else if (gameOverReturnButton.isClicked(mouseX, mouseY)) {
       gameState = menu;
     }
   }
