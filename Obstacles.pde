@@ -43,8 +43,18 @@ class Obstacles {
   }
 
   // checks for collisions with the elf
-  boolean checkCollision(Elf elf) {  
-    return (x < elf.x + elf.w && x + w > elf.x && y < elf.y + elf.h && y + h > elf.y);
+  boolean checkCollision(Elf elf) {
+    float elfX = elf.x + 12;
+    float elfY = elf.y + 4;
+    float elfW = elf.w - 30;
+    float elfH = elf.h - 8;
+    
+    float obsX = x + 12;
+    float obsY = y + 18;
+    float obsW = w - 28;
+    float obsH = h - 40;
+  
+    return (obsX < elfX + elfW && obsX + obsW > elfX && obsY < elfY + elfH && obsY + obsH > elfY);
   }
 
   // checks if the obstacle leaves the screen

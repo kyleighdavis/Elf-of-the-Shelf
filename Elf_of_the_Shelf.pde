@@ -64,7 +64,7 @@ void setup(){
   jingleMusic.loop();
   
   // create the static elf
-  elf = new Elf(50, 200, 120, 120);
+  elf = new Elf(50, 246, 72, 72);
 }
 
 
@@ -189,6 +189,7 @@ void drawPlaying() {
   image(conveyorBelt, 0, 310, width, 50);
 
   // Draw the elf
+  elf.update();
   elf.display();
 
   // Spawn the obstacles
@@ -217,6 +218,8 @@ void drawPlaying() {
       obstacles.remove(i);
     }
   }
+
+noStroke();
 }
 
 void mousePressed(){
@@ -250,6 +253,19 @@ void mousePressed(){
   else if (gameState == instructions){
     if (backButton.isClicked(mouseX, mouseY)){
       gameState = menu;
+    }
+  }
+  else if (gameState == playing) {
+    if (mouseButton == LEFT) {
+      elf.jump();
+    }
+  }
+}
+
+void keyPressed() {
+  if (gameState == playing) {
+    if (key == CODED && keyCode == UP) {
+      elf.jump();
     }
   }
 }

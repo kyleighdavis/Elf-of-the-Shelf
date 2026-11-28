@@ -5,44 +5,91 @@ class Elf {
   float w;
   float h;
 
-  PImage reubenImage;
+  PImage[] idleFrames = new PImage[2];
+  PImage[] runFrames = new PImage[5];
+  PImage jumpFrame;
 
   boolean jumping = false;
   boolean sliding = false;
 
-  // Constructor: sets the elf's position, size, and image
+  int animationFrame = 0;
+  int animationTimer = 0;
+  
+  float velocityY = 0;
+  float gravity = 0.5;
+  float jumpStrength = -15;
+
+  float groundY;
+
   Elf(float x, float y, float w, float h) {
     this.x = x;
     this.y = y;
+    groundY = y;
     this.w = w;
     this.h = h;
 
-    reubenImage = loadImage("Reuben.png");
+    // Load idle animation
+    idleFrames[0] = loadImage("reuben_idle1.png");
+    idleFrames[1] = loadImage("reuben_idle2.png");
+
+    // Load running animation
+    for (int i = 0; i < 5; i++) {
+      runFrames[i] = loadImage("reuben_run" + (i + 1) + ".png");
+    }
+
+    // Load jumping sprite
+    jumpFrame = loadImage("reuben_jump.png");
   }
 
-  // displays the elf at its current position
   void display() {
-    image(reubenImage, x, y, w, h);
+    PImage currentImage;
+
+    if (jumping) {
+      currentImage = jumpFrame;
+    }
+    else if (gameState == playing) {
+      currentImage = runFrames[(animationTimer / 6) % 5];
+    }
+    else {
+      currentImage = idleFrames[(animationTimer / 25) % 2];
+    }
+
+    image(currentImage, x, y, w, h);
   }
 
-  // will make the elf jump over presents
-  void jump() {
-    // implement jumping
-  }
-
-  // Will make the elf slide under mistletoe
-  void slide() {
-    // implement sliding
-  }
-
-  // update the elf's position and animation
   void update() {
-    // implement movement
+    animationTimer++;
+    
+    if (jumping){
+      // apply gravity
+      velocityY += gravity;
+      
+      // move elf vertical
+      y += velocityY;
+      
+      // check if landed
+      if (y >= groundY){
+        y = groundY;
+        velocityY = 0;
+        jumping = false;
+      }
+    }
   }
 
-  // restore the elf to its starting position
+  void jump() {
+    if (!jumping && !sliding) {
+      jumping = true;
+      velocityY = jumpStrength;
+    }
+  }
+
+  void slide() {
+    // Implement sliding next
+  }
+
   void reset() {
     jumping = false;
     sliding = false;
+    animationTimer = 0;
   }
 }
