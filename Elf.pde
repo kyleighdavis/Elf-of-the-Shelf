@@ -7,6 +7,7 @@ class Elf {
 
   PImage[] idleFrames = new PImage[2];
   PImage[] runFrames = new PImage[5];
+  PImage[] duckFrames = new PImage[2];
   PImage jumpFrame;
 
   boolean jumping = false;
@@ -14,6 +15,8 @@ class Elf {
 
   int animationFrame = 0;
   int animationTimer = 0;
+  int duckTimer = 0;
+  int duckDuration = 60;
   
   float velocityY = 0;
   float gravity = 0.5;
@@ -36,6 +39,10 @@ class Elf {
     for (int i = 0; i < 5; i++) {
       runFrames[i] = loadImage("reuben_run" + (i + 1) + ".png");
     }
+    
+    // Load duck animation
+    duckFrames[0] = loadImage("reuben_duck1.png");
+    duckFrames[1] = loadImage("reuben_duck2.png");
 
     // Load jumping sprite
     jumpFrame = loadImage("reuben_jump.png");
@@ -46,6 +53,14 @@ class Elf {
 
     if (jumping) {
       currentImage = jumpFrame;
+    }
+    else if (sliding){
+      if (duckTimer < 6) {
+        currentImage = duckFrames[0];
+      }
+      else{
+        currentImage = duckFrames[1];
+      }
     }
     else if (gameState == playing) {
       currentImage = runFrames[(animationTimer / 6) % 5];
@@ -74,6 +89,15 @@ class Elf {
         jumping = false;
       }
     }
+    
+    if (sliding) {
+      duckTimer++;
+    // stop ducking after 2 seconds
+      if (duckTimer >= duckDuration) {
+        sliding = false;
+        duckTimer = 0;
+      }
+    }
   }
 
   void jump() {
@@ -84,7 +108,10 @@ class Elf {
   }
 
   void slide() {
-    // Implement sliding next
+    if (!jumping && !sliding) {
+      sliding = true;
+      duckTimer = 0;
+    }
   }
 
   void reset() {
@@ -94,5 +121,6 @@ class Elf {
     jumping = false;
     sliding = false;
     animationTimer = 0;
+    duckTimer = 0;
   }
 }

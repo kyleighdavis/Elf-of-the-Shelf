@@ -341,6 +341,9 @@ void mousePressed(){
       toggleMute(); //handles mute button
     } else if (mouseButton == LEFT) {
       elf.jump();
+      }
+    else if (mouseButton == RIGHT) {
+      elf.slide();
     }
   } else if (gameState == paused) { //for buttons in pause menu
     if (resumeButton.isClicked(mouseX, mouseY)) {
@@ -361,6 +364,9 @@ void keyPressed() {
   if (gameState == playing) {
     if (key == CODED && keyCode == UP) {
       elf.jump();
+    }
+    else if (key == CODED && keyCode == DOWN) {
+      elf.slide();
     }
     else if (key == 'p' || key == 'P') {
       pauseGame(); //can only pause in game

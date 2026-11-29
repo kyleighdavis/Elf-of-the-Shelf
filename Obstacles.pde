@@ -56,6 +56,12 @@ class Obstacles {
     float elfW = elf.w - 30;
     float elfH = elf.h - 8;
     
+    // hitbox when elf is ducking
+    if (elf.sliding && elf.duckTimer >= 6) {
+      elfY = elf.y + 35;
+      elfH = elf.h - 39;
+    }
+    
     float obsX = x + 12;
     float obsY = y + 18;
     float obsW = w - 28;
