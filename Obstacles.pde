@@ -60,6 +60,17 @@ class Obstacles {
     float obsY = y + 18;
     float obsW = w - 28;
     float obsH = h - 40;
+    
+    // mistletoe hangs on a string from the ceiling, so its hitbox runs from the top
+    // of the screen down to the bottom of the mistletoe. The elf MUST slide, not jump
+    if (type.equals("mistletoe")) {
+      float bottom = obsY + obsH;
+      obsY = 0;
+      obsH = bottom;
+
+      obsX = x + 12;
+      obsW = 73 - 24;
+    }
   
     return (obsX < elfX + elfW && obsX + obsW > elfX && obsY < elfY + elfH && obsY + obsH > elfY);
   }
