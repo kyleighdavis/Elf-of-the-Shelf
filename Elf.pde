@@ -88,6 +88,9 @@ class Elf {
   }
 
   void reset() {
+    y = groundY; //reset the elf to the floor
+    velocityY = 0;
+    
     jumping = false;
     sliding = false;
     animationTimer = 0;

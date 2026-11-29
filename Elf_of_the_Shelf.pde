@@ -23,6 +23,15 @@ Button backButton;
 Button gameOverReturnButton;
 Button gameOverAgainButton;
 
+//pause and mute buttons
+Button pauseButton;
+Button muteButton;
+Button resumeButton;
+Button pauseMenuButton;
+
+boolean muted = false;
+int pauseFrame;
+
 PImage workshopBackground; // background image
 PImage conveyorBelt;
 
@@ -59,6 +68,12 @@ void setup(){
   gameOverAgainButton = new Button("Play Again", width / 2 - 90, 200, 180, 40);
   gameOverReturnButton = new Button("Main Menu", width / 2 - 90, 250, 180, 40);
   
+  //in-game buttons
+  pauseButton = new Button("II", 10, 10, 44, 32);
+  muteButton = new Button("Mute", 62, 10, 96, 32);
+  resumeButton = new Button("Resume", width / 2 - 90, 160, 180, 40);
+  pauseMenuButton = new Button("Main Menu", width / 2 - 90, 210, 180, 40);
+  
   //load the background image
   workshopBackground = loadImage("SantasWorkshopNew.jpg");
   conveyorBelt = loadImage("ConveyorBeltNew.png");
@@ -88,6 +103,9 @@ void draw(){
     drawInstructions();
   } else if (gameState == game_over) {
     drawGameOver();
+  }
+  else if (gameState == paused){
+    drawPaused();
   }
 }
 
@@ -152,20 +170,23 @@ void drawInstructions(){
   backButton.display();
 }
 
-void scrollBackground() {
+// moves both background copies left and wraps them around so they tile forever
+void moveBackground() {
   backgroundX1 -= backgroundSpeed;
   backgroundX2 -= backgroundSpeed;
-  
+
   if (backgroundX1 <= -width) {
     backgroundX1 = backgroundX2 + width;
   }
   if (backgroundX2 <= -width) {
     backgroundX2 = backgroundX1 + width;
   }
-  // draw first background normally
+}
+
+// draws both background copies where they currently are (the second one mirrored)
+void drawBackground() {
   image(workshopBackground, backgroundX1, 0, width, height);
-  
-  // mirror the next one
+
   pushMatrix();
   translate(backgroundX2 + width, 0);
   scale(-1, 1);
@@ -187,25 +208,33 @@ void spawnObstacle() {
   }
 }
 
-void drawPlaying() {
-  // Draw the workshop background
-  //image(workshopBackground, 0, 0, width, height);
-  scrollBackground();
+
+// draws everything in the game world without moving any of it (used while playing, and behind the pause screen)
+void drawScene() {
+  drawBackground();
+
   noStroke();
   fill(80, 80, 80, 110);
   rect(0, 0, width, height);
 
-  // Draw the conveyor belt
   image(conveyorBelt, 0, 310, width, 50);
-
-  // Draw the elf
-  elf.update();
   elf.display();
+
+  for (Obstacles obs : obstacles) {
+    obs.display();
+  }
+}
+
+
+// move everything, spawn obstacles, check for crashes, then draw (one frame at a time)
+void drawPlaying() {
+  moveBackground();
+  elf.update();
 
   // Spawn the obstacles
   if (frameCount >= nextSpawnFrame) {
     spawnObstacle();
-    
+
     // set time between obstacles based on difficulty
     if (difficulty.equals("easy")) {
       nextSpawnFrame = frameCount + int(random(180, 260));
@@ -213,25 +242,25 @@ void drawPlaying() {
       nextSpawnFrame = frameCount + int(random(65, 110));
     }
   }
-  
+
+  // move obstacles, remove the ones that left the screen, end the game on a crash
   for (int i = obstacles.size() - 1; i >= 0; i--) {
     Obstacles obs = obstacles.get(i);
-    
     obs.update(obstacleSpeed);
-    obs.display();
-    
-    // if elf collides with an obstacle, end the game
-    if (obs.checkCollision(elf)) {
-      gameState = game_over;
-      break;
-    }
-    
+
     if (obs.isOffScreen()) {
       obstacles.remove(i);
+    } else if (obs.checkCollision(elf)) {
+      gameState = game_over;
     }
   }
 
-noStroke();
+  drawScene();
+
+  // in-game buttons; the mute label shows what clicking it will do
+  muteButton.label = muted ? "Unmute" : "Mute";
+  pauseButton.display();
+  muteButton.display();
 }
 
 void drawGameOver() {
@@ -279,6 +308,7 @@ void mousePressed(){
         backgroundSpeed = 2;
       }
       obstacles.clear();
+      elf.reset();
       nextSpawnFrame = frameCount + 60; 
       gameState = playing;
     }
@@ -297,6 +327,7 @@ void mousePressed(){
   else if (gameState == game_over) {
     if (gameOverAgainButton.isClicked(mouseX, mouseY)) {
       obstacles.clear();
+      elf.reset();
       nextSpawnFrame = frameCount + 60;
       gameState = playing;
     } else if (gameOverReturnButton.isClicked(mouseX, mouseY)) {
@@ -304,16 +335,81 @@ void mousePressed(){
     }
   }
   else if (gameState == playing) {
-    if (mouseButton == LEFT) {
+    if (pauseButton.isClicked(mouseX, mouseY)) {
+      pauseGame(); // handles pause button
+    } else if (muteButton.isClicked(mouseX, mouseY)) {
+      toggleMute(); //handles mute button
+    } else if (mouseButton == LEFT) {
       elf.jump();
+    }
+  } else if (gameState == paused) { //for buttons in pause menu
+    if (resumeButton.isClicked(mouseX, mouseY)) {
+      resumeGame();
+    } else if (pauseMenuButton.isClicked(mouseX, mouseY)) {
+      gameState = menu;
     }
   }
 }
 
 void keyPressed() {
+  //muting
+  if (key == 'm' || key == 'M') {
+    toggleMute();
+    return;
+  }
+  
   if (gameState == playing) {
     if (key == CODED && keyCode == UP) {
       elf.jump();
     }
+    else if (key == 'p' || key == 'P') {
+      pauseGame(); //can only pause in game
+    }
+  }
+  else if (gameState == paused) {
+    if (key == 'p' || key == 'P') {
+      resumeGame(); // handles unpausing
+    }
+  }
+}
+
+
+// draw pause screen... frozen game behind a dark layer, with resume and Main Menu buttons
+void drawPaused() {
+  drawScene();
+
+  noStroke();
+  fill(0, 0, 0, 150);
+  rect(0, 0, width, height);
+
+  fill(255);
+  textAlign(CENTER, CENTER);
+  textSize(40);
+  text("PAUSED", width / 2, 100);
+
+  resumeButton.display();
+  pauseMenuButton.display();
+}
+
+// freezes the game and remembers when it was paused
+void pauseGame() {
+  pauseFrame = frameCount;
+  gameState = paused;
+}
+
+// unfreezes the game; pushes the next spawn back by however long the game was paused,
+// so an obstacle doesn't appear the instant you resume
+void resumeGame() {
+  nextSpawnFrame += frameCount - pauseFrame;
+  gameState = playing;
+}
+
+// turns the music on or off
+void toggleMute() {
+  muted = !muted;
+  if (muted) {
+    jingleMusic.amp(0);
+  } else {
+    jingleMusic.amp(0.4);
   }
 }
