@@ -177,7 +177,7 @@ void drawInstructions(){
   text("Help the elf reach Santa's sleigh!", width / 2, 100);
 
   textSize(20);
-  text("Jump over presents: UP arrow or LEFT click", width / 2, 145);
+  text("Jump over presents: UP arrow, SPACEBAR, or LEFT click", width / 2, 145);
   text("Slide under mistletoe: DOWN arrow or RIGHT click", width / 2, 180);
   text("Reach Santa's sleigh to win!", width / 2, 215);
   text("P = Pause     M = Mute", width / 2, 250);
@@ -242,6 +242,7 @@ void drawScene() {
   for (Obstacles obs : obstacles) {
     obs.display();
   }
+  drawProgressBar();
 }
 
 
@@ -386,7 +387,7 @@ void keyPressed() {
   }
   
   if (gameState == playing) {
-    if (key == CODED && keyCode == UP) {
+    if (key == CODED && keyCode == UP || key == ' ') {
       elf.jump();
     }
     else if (key == CODED && keyCode == DOWN) {
@@ -512,4 +513,54 @@ void drawVictory() {
 
   gameOverAgainButton.display();
   gameOverReturnButton.display();
+}
+
+
+
+void drawProgressBar() {
+  // progress between 0 and 1
+  float progress = constrain(distance / endDistance, 0, 1);
+
+  // progress bar position and size
+  float barX = 250;
+  float barY = 15;
+  float barW = 240;
+  float barH = 18;
+
+  // background of progress bar
+  noStroke();
+  fill(80);
+  rect(barX, barY, barW, barH, 5);
+
+  // green fill
+  fill(#267627);
+  rect(barX + 2, barY + 2, (barW - 4) * progress, barH - 4, 3);
+  
+  noFill();
+  stroke(255);
+  strokeWeight(2);
+  rect(barX, barY, barW, barH, 5);
+  noStroke();
+
+  // percentage inside the bar
+  fill(255);
+  textAlign(CENTER, CENTER);
+  textSize(12);
+  text(int(progress * 100) + "%",
+       barX + barW / 2, barY + barH / 2);
+
+  // message appears below the bar when sleigh is reached
+  if (progress >= 1) {
+    textAlign(CENTER, CENTER);
+    textSize(22);
+
+    fill(0);
+    text("Don't Miss Santa's Sleigh!",
+         width / 2 + 2, 65 + 2);
+
+    // festive yellow text
+    fill(#FFD700);
+    text("Don't Miss Santa's Sleigh!",
+         width / 2, 65);
+  }
 }
