@@ -43,6 +43,16 @@ float backgroundSpeed;
 // elf
 Elf elf;
 
+// santas sleigh
+float distance = 0; // elfs current postion on the belt
+float endDistance; // the position in which the sleigh appears
+boolean sleigh = false;
+float sleighX;
+float sleighW = 170;
+float sleighH = 110;
+float sleighY = 200;
+PImage sleighImage;
+
 // Keep track of all obstacles and speed
 ArrayList<Obstacles> obstacles = new ArrayList<Obstacles>();
 float obstacleSpeed;
@@ -88,6 +98,9 @@ void setup(){
   
   // create the static elf
   elf = new Elf(50, 246, 72, 72);
+  
+  //sleigh
+  sleighImage = loadImage("Sleigh.png");
 }
 
 
@@ -106,6 +119,9 @@ void draw(){
   }
   else if (gameState == paused){
     drawPaused();
+  }
+  else if (gameState == victory) {
+    drawVictory();
   }
 }
 
@@ -218,6 +234,9 @@ void drawScene() {
   rect(0, 0, width, height);
 
   image(conveyorBelt, 0, 310, width, 50);
+  if (sleigh) {
+    drawSleigh();
+  }
   elf.display();
 
   for (Obstacles obs : obstacles) {
@@ -231,8 +250,10 @@ void drawPlaying() {
   moveBackground();
   elf.update();
 
-  // Spawn the obstacles
-  if (frameCount >= nextSpawnFrame) {
+  distance += obstacleSpeed;   // the belt moved this far this frame
+
+  // keep spawning obstacles until the elf reaches the end of the belt
+  if (distance < endDistance && frameCount >= nextSpawnFrame) {
     spawnObstacle();
 
     // set time between obstacles based on difficulty
@@ -252,6 +273,22 @@ void drawPlaying() {
       obstacles.remove(i);
     } else if (obs.checkCollision(elf)) {
       gameState = game_over;
+    }
+  }
+
+  // once the last obstacle is gone, Santa's sleigh rolls in from the right
+  if (distance >= endDistance && obstacles.isEmpty() && !sleigh) {
+    sleigh = true;
+    sleighX = width;
+  }
+
+  if (sleigh) {
+    sleighX -= obstacleSpeed;
+
+    if (elf.jumping && elfInSleigh()) {
+      gameState = victory;          // jumped into the sleigh
+    } else if (sleighX + sleighW < 0) {
+      gameState = game_over;        // the sleigh went by without the elf
     }
   }
 
@@ -300,17 +337,7 @@ void mousePressed(){
       difficulty = "hard";
     }
     else if(startButton.isClicked(mouseX, mouseY)){
-      if (difficulty.equals("easy")) {
-        obstacleSpeed = 2;
-        backgroundSpeed = 1;
-      } else if (difficulty.equals("hard")) {
-        obstacleSpeed = 4;
-        backgroundSpeed = 2;
-      }
-      obstacles.clear();
-      elf.reset();
-      nextSpawnFrame = frameCount + 60; 
-      gameState = playing;
+     startRun();
     }
     else if(quitButton.isClicked(mouseX, mouseY)){
       exit();
@@ -324,12 +351,9 @@ void mousePressed(){
       gameState = menu;
     }
   }
-  else if (gameState == game_over) {
+  else if (gameState == game_over || gameState == victory) {
     if (gameOverAgainButton.isClicked(mouseX, mouseY)) {
-      obstacles.clear();
-      elf.reset();
-      nextSpawnFrame = frameCount + 60;
-      gameState = playing;
+      startRun();
     } else if (gameOverReturnButton.isClicked(mouseX, mouseY)) {
       gameState = menu;
     }
@@ -418,4 +442,74 @@ void toggleMute() {
   } else {
     jingleMusic.amp(0.4);
   }
+}
+
+// resets everything for a new run at the selected difficulty and starts playing
+void startRun() {
+  if (difficulty.equals("easy")) {
+    obstacleSpeed = 2;
+    backgroundSpeed = 1;
+    endDistance = 10000;   // shorter belt
+  } else if (difficulty.equals("hard")) {
+    obstacleSpeed = 4;
+    backgroundSpeed = 2;
+    endDistance = 20000;   // longer belt
+  }
+
+  obstacles.clear();
+  elf.reset();
+  distance = 0;
+  sleigh = false;
+  nextSpawnFrame = frameCount + 60;
+  gameState = playing;
+}
+
+// draws Santa's sleigh, shows a placeholder box until sleigh.png is added to data
+void drawSleigh() {
+  if (sleighImage != null) {
+    image(sleighImage, sleighX, sleighY, sleighW, sleighH);
+  } else {
+    fill(200, 30, 40);
+    stroke(255);
+    rect(sleighX, sleighY, sleighW, sleighH, 12);
+    fill(255);
+    textAlign(CENTER, CENTER);
+    textSize(18);
+    text("SLEIGH", sleighX + sleighW / 2, sleighY + sleighH / 2);
+  }
+}
+
+// true when the elf overlaps the top of the sleigh (the sack). The elf's feet have to
+// come down into the sleigh, so a high jump only counts once it starts landing.
+boolean elfInSleigh() {
+  float elfLeft = elf.x + 12;
+  float elfRight = elf.x + elf.w - 18;
+  float elfBottom = elf.y + elf.h - 4;
+
+  return elfRight > sleighX + 20 &&
+         elfLeft < sleighX + sleighW - 20 &&
+         elfBottom > sleighY + 10;
+}
+
+// victory screen: celebration message with Play Again and Main Menu buttons
+void drawVictory() {
+  image(workshopBackground, 0, 0, width, height);
+
+  noStroke();
+  fill(0, 0, 0, 170);
+  rect(0, 0, width, height);
+
+  fill(120, 230, 120);
+  textAlign(CENTER, CENTER);
+  textSize(45);
+  text("YOU MADE IT!", width / 2, 90);
+
+  fill(255);
+  textSize(22);
+  text("Reuben made it into Santa's sleigh!", width / 2, 155);
+
+  // TODO: show final score
+
+  gameOverAgainButton.display();
+  gameOverReturnButton.display();
 }
