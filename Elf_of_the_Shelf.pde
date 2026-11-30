@@ -53,6 +53,10 @@ float sleighH = 110;
 float sleighY = 200;
 PImage sleighImage;
 
+// Split entire belt distance quarters
+int quarterDistance;
+int currentCheckpoint = 1;
+
 // Keep track of all obstacles and speed
 ArrayList<Obstacles> obstacles = new ArrayList<Obstacles>();
 float obstacleSpeed;
@@ -252,6 +256,7 @@ void drawPlaying() {
   elf.update();
 
   distance += obstacleSpeed;   // the belt moved this far this frame
+  calculateQuarters();
 
   // keep spawning obstacles until the elf reaches the end of the belt
   if (distance < endDistance && frameCount >= nextSpawnFrame) {
@@ -447,14 +452,15 @@ void toggleMute() {
 
 // resets everything for a new run at the selected difficulty and starts playing
 void startRun() {
+  currentCheckpoint = 1;
   if (difficulty.equals("easy")) {
     obstacleSpeed = 2;
     backgroundSpeed = 1;
-    endDistance = 10000;   // shorter belt
+    endDistance = int(random(8000, 10000));   // shorter belt, random distance to make game different every time
   } else if (difficulty.equals("hard")) {
     obstacleSpeed = 4;
     backgroundSpeed = 2;
-    endDistance = 20000;   // longer belt
+    endDistance = int(random(18000, 20000));   // longer belt, random distance to make game different every time
   }
 
   obstacles.clear();
@@ -463,6 +469,19 @@ void startRun() {
   sleigh = false;
   nextSpawnFrame = frameCount + 60;
   gameState = playing;
+}
+
+
+// Split the entire belt distance into quarters, and play bell sound every 25% of progress
+void calculateQuarters() {
+  quarterDistance = int(endDistance / 4);
+  
+  if (distance >= quarterDistance * currentCheckpoint) {
+    if(!muted) {
+      bellSound.play();
+    }
+    currentCheckpoint++;
+  }
 }
 
 // draws Santa's sleigh, shows a placeholder box until sleigh.png is added to data
