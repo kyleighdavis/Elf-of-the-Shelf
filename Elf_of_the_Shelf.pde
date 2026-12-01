@@ -277,9 +277,9 @@ void drawPlaying() {
 
     // set time between obstacles based on difficulty
     if (difficulty.equals("easy")) {
-      nextSpawnFrame = frameCount + int(random(180, 260));
+      nextSpawnFrame = frameCount + int(random(100, 200));
     } else if (difficulty.equals("hard")) {
-      nextSpawnFrame = frameCount + int(random(65, 110));
+      nextSpawnFrame = frameCount + int(random(50, 100));
     }
   }
 
@@ -470,12 +470,12 @@ void startRun() {
     SantasHelper.amp(1.5); // volume
   }
   if (difficulty.equals("easy")) {
-    obstacleSpeed = 2;
-    backgroundSpeed = 1;
-    endDistance = int(random(8000, 10000));   // shorter belt, random distance to make game different every time
-  } else if (difficulty.equals("hard")) {
     obstacleSpeed = 4;
     backgroundSpeed = 2;
+    endDistance = int(random(8000, 10000));   // shorter belt, random distance to make game different every time
+  } else if (difficulty.equals("hard")) {
+    obstacleSpeed = 6;
+    backgroundSpeed = 3;
     endDistance = int(random(18000, 20000));   // longer belt, random distance to make game different every time
   }
 

@@ -16,7 +16,7 @@ class Elf {
   int animationFrame = 0;
   int animationTimer = 0;
   int duckTimer = 0;
-  int duckDuration = 60;
+  int duckDuration = 40;
   
   float velocityY = 0;
   float gravity = 0.5;
@@ -101,14 +101,18 @@ class Elf {
   }
 
   void jump() {
-    if (!jumping && !sliding) {
+    if (!jumping && y >= groundY) {
+      // immediatly cancel ducking to speed up response time
+      sliding = false;
+      duckTimer = 0;
+      
       jumping = true;
       velocityY = jumpStrength;
     }
   }
 
   void slide() {
-    if (!jumping && !sliding) {
+    if (!sliding && y >= groundY) {
       sliding = true;
       duckTimer = 0;
     }
