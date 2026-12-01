@@ -348,7 +348,7 @@ void drawGameOver() {
   
   if (progress >= 100) {
     text("You reached Santa's sleigh, but missed it!",
-         width / 2, 185);
+         width / 2, 160);
   } else {
     text("You made it " + progress + "% of the way to Santa's sleigh...",
          width / 2, 173);
