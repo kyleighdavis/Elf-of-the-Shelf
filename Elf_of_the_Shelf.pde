@@ -339,7 +339,20 @@ void drawGameOver() {
   textSize(22);
   text("Oh no! Reuben failed to make it to Santa on time!", width / 2, 155);
   
-  // TODO: show final score
+   // calculate how far the player made it
+  int progress = int(constrain(distance / endDistance, 0, 1) * 100);
+  
+  // display final progress
+  fill(#FFD700);
+  textSize(18);
+  
+  if (progress >= 100) {
+    text("You reached Santa's sleigh, but missed it!",
+         width / 2, 185);
+  } else {
+    text("You made it " + progress + "% of the way to Santa's sleigh!",
+         width / 2, 185);
+  }
   
   // buttons for play again and main menu
   gameOverAgainButton.display();
@@ -603,7 +616,7 @@ void drawProgressBar() {
     text("Don't Miss Santa's Sleigh!",
          width / 2 + 2, 65 + 2);
 
-    // festive yellow text
+    // yellow text
     fill(#FFD700);
     text("Don't Miss Santa's Sleigh!",
          width / 2, 65);
