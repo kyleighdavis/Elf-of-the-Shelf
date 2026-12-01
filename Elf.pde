@@ -13,7 +13,6 @@ class Elf {
   boolean jumping = false;
   boolean sliding = false;
 
-  int animationFrame = 0;
   int animationTimer = 0;
   int duckTimer = 0;
   int duckDuration = 40;
@@ -23,7 +22,7 @@ class Elf {
   float jumpStrength = -15;
 
   float groundY;
-
+  // initializes elf's position and size and loads all animation sprites
   Elf(float x, float y, float w, float h) {
     this.x = x;
     this.y = y;
@@ -48,6 +47,7 @@ class Elf {
     jumpFrame = loadImage("reuben_jump.png");
   }
 
+  // selects and displays the correct animation frame based on elf's current state
   void display() {
     PImage currentImage;
 
@@ -72,6 +72,7 @@ class Elf {
     image(currentImage, x, y, w, h);
   }
 
+  // updates animation timer, applies jump physics, and controls ducking duration
   void update() {
     animationTimer++;
     
@@ -100,6 +101,7 @@ class Elf {
     }
   }
 
+  // allows elf to jump when on the ground and prevents jumping in midair
   void jump() {
     if (!jumping && y >= groundY) {
       // immediatly cancel ducking to speed up response time
@@ -110,7 +112,7 @@ class Elf {
       velocityY = jumpStrength;
     }
   }
-
+  // begins timed ducking animation if elf is on the ground and not already ducking
   void slide() {
     if (!sliding && y >= groundY) {
       sliding = true;
@@ -118,6 +120,7 @@ class Elf {
     }
   }
 
+  // resets elf's position, velocity, movement states, and animation timers for new game
   void reset() {
     y = groundY; //reset the elf to the floor
     velocityY = 0;
