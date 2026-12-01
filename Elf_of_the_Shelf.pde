@@ -191,7 +191,7 @@ void drawInstructions(){
 
   // instructions
   textSize(25);
-  text("Help the elf reach Santa's sleigh!", width / 2, 100);
+  text("Help Reuben reach Santa's sleigh!", width / 2, 100);
 
   textSize(20);
   text("Jump over presents: UP arrow, SPACEBAR, or LEFT click", width / 2, 145);
@@ -337,7 +337,7 @@ void drawGameOver() {
   // message
   fill(255);
   textSize(22);
-  text("Oh no! Reuben failed to make it to Santa on time!", width / 2, 155);
+  text("Oh no! Reuben failed to make it to Santa on time!", width / 2, 140);
   
    // calculate how far the player made it
   int progress = int(constrain(distance / endDistance, 0, 1) * 100);
@@ -350,8 +350,8 @@ void drawGameOver() {
     text("You reached Santa's sleigh, but missed it!",
          width / 2, 185);
   } else {
-    text("You made it " + progress + "% of the way to Santa's sleigh!",
-         width / 2, 185);
+    text("You made it " + progress + "% of the way to Santa's sleigh...",
+         width / 2, 173);
   }
   
   // buttons for play again and main menu
