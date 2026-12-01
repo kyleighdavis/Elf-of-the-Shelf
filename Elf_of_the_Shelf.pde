@@ -55,7 +55,7 @@ PImage sleighImage;
 
 // Split entire belt distance quarters
 int quarterDistance;
-int currentCheckpoint = 1;
+int lastQuarter;
 
 // Keep track of all obstacles and speed
 ArrayList<Obstacles> obstacles = new ArrayList<Obstacles>();
@@ -64,7 +64,13 @@ int nextSpawnFrame = 0;
 
 // sound files
 SoundFile jingleMusic; // background music
-SoundFile bellSound; // play every 100 points
+//SoundFile bellSound; // play every 100 points
+
+// Reuben sounds
+SoundFile SantasHelper;
+SoundFile SantasNiceList;
+SoundFile MerryChristmas;
+SoundFile OutOfTime;
 
 // sets up the window and main menu buttoons
 void setup(){
@@ -96,8 +102,15 @@ void setup(){
 
   // load the sounds and start the background music
   jingleMusic = new SoundFile(this, "jingle.mp3");
-  bellSound = new SoundFile(this, "bell.mp3");
+  SantasHelper = new SoundFile(this, "SantasHelper.mp3");
+  SantasNiceList = new SoundFile(this, "SantasNiceList.mp3");
+  MerryChristmas = new SoundFile(this, "MerryChristmas.mp3");
+  OutOfTime = new SoundFile(this, "OutOfTime.mp3");
+  //bellSound = new SoundFile(this, "bell.mp3");
   jingleMusic.amp(0.4); // volume
+  SantasNiceList.amp(2.5); // volume
+  MerryChristmas.amp(2.5); // volume
+  OutOfTime.amp(2.5);
   jingleMusic.loop();
   
   // create the static elf
@@ -452,7 +465,10 @@ void toggleMute() {
 
 // resets everything for a new run at the selected difficulty and starts playing
 void startRun() {
-  currentCheckpoint = 1;
+  if (!muted) {
+    SantasHelper.play();
+    SantasHelper.amp(1.5); // volume
+  }
   if (difficulty.equals("easy")) {
     obstacleSpeed = 2;
     backgroundSpeed = 1;
@@ -465,6 +481,7 @@ void startRun() {
 
   obstacles.clear();
   elf.reset();
+  lastQuarter = 0;
   distance = 0;
   sleigh = false;
   nextSpawnFrame = frameCount + 60;
@@ -476,11 +493,20 @@ void startRun() {
 void calculateQuarters() {
   quarterDistance = int(endDistance / 4);
   
-  if (distance >= quarterDistance * currentCheckpoint) {
-    if(!muted) {
-      bellSound.play();
+  int currentQuarter = int(distance / quarterDistance);
+  
+  if (currentQuarter > lastQuarter) {
+    lastQuarter = currentQuarter;
+    
+    if (!muted) {
+      if (currentQuarter == 1) {
+        SantasNiceList.play();
+      } else if (currentQuarter == 2) {
+        MerryChristmas.play();
+      } else if (currentQuarter == 3) {
+        OutOfTime.play();
+      }
     }
-    currentCheckpoint++;
   }
 }
 
