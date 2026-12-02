@@ -64,7 +64,6 @@ int nextSpawnFrame = 0;
 
 // sound files
 SoundFile jingleMusic; // background music
-//SoundFile bellSound; // play every 100 points
 
 // Reuben sounds
 SoundFile SantasHelper;
@@ -106,7 +105,6 @@ void setup(){
   SantasNiceList = new SoundFile(this, "SantasNiceList.mp3");
   MerryChristmas = new SoundFile(this, "MerryChristmas.mp3");
   OutOfTime = new SoundFile(this, "OutOfTime.mp3");
-  //bellSound = new SoundFile(this, "bell.mp3");
   jingleMusic.amp(0.4); // volume
   SantasNiceList.amp(2.5); // volume
   MerryChristmas.amp(2.5); // volume
@@ -120,7 +118,7 @@ void setup(){
   sleighImage = loadImage("Sleigh.png");
 }
 
-
+// runs every frame drawingthe current state of the game
 void draw(){
   // manage game states
   if(gameState == menu){
@@ -142,7 +140,7 @@ void draw(){
   }
 }
 
-
+// draws main menu title, difficulty buttons, start, quit, and how to play
 void drawMenu(){
   image(workshopBackground, 0, 0);
   
@@ -174,6 +172,8 @@ void drawMenu(){
   howToButton.display();
 }
 
+
+//draws how to play screen with the objective, controls, and a back button
 void drawInstructions(){
   // background image
   image(workshopBackground, 0, 0, width, height);
@@ -227,6 +227,8 @@ void drawBackground() {
   popMatrix();
 }
 
+
+// adds a new obstacle at the right edge: 75% chance of a present, 25% mistletoe
 void spawnObstacle() {
   int obstacleChoice = int(random(100));
   
@@ -319,6 +321,7 @@ void drawPlaying() {
   muteButton.display();
 }
 
+// game over screen. shows how far reuben got, play again & menu buttons
 void drawGameOver() {
   // background image
   image(workshopBackground, 0, 0, width, height);
@@ -359,6 +362,7 @@ void drawGameOver() {
   gameOverReturnButton.display();
 }
 
+// handles mouse clicks for buttons and in game actions
 void mousePressed(){
    // track player selections
   if(gameState == menu){
@@ -410,6 +414,8 @@ void mousePressed(){
   }
 }
 
+
+// handles all keyboard interaction
 void keyPressed() {
   //muting
   if (key == 'm' || key == 'M') {
@@ -502,7 +508,7 @@ void startRun() {
 }
 
 
-// Split the entire belt distance into quarters, and play bell sound every 25% of progress
+// Split the entire belt distance into quarters, and play reuben sound every 25% of progress
 void calculateQuarters() {
   quarterDistance = int(endDistance / 4);
   
@@ -567,14 +573,13 @@ void drawVictory() {
   textSize(22);
   text("Reuben made it into Santa's sleigh!", width / 2, 155);
 
-  // TODO: show final score
 
   gameOverAgainButton.display();
   gameOverReturnButton.display();
 }
 
 
-
+// draw progress bar and update it actively during game plus a warning for when the sleigh is near
 void drawProgressBar() {
   // progress between 0 and 1
   float progress = constrain(distance / endDistance, 0, 1);

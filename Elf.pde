@@ -93,7 +93,7 @@ class Elf {
     
     if (sliding) {
       duckTimer++;
-    // stop ducking after 2 seconds
+    // stop ducking after 40 frames
       if (duckTimer >= duckDuration) {
         sliding = false;
         duckTimer = 0;
